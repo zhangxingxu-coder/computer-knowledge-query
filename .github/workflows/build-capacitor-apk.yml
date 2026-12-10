@@ -75,9 +75,9 @@ jobs:
         working-directory: frontend
         run: npx cap sync
 
-      - name: Build APK (debug)
-        working-directory: frontend
-        run: npx cap build android
+      - name: Build APK (debug) — use gradle directly
+        working-directory: frontend/android
+        run: ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
