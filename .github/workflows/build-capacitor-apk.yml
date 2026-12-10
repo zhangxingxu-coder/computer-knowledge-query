@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'pnpm'
+
 
       - name: Install pnpm
         uses: pnpm/action-setup@v2
@@ -53,24 +53,34 @@ jobs:
         working-directory: frontend
         run: pnpm build
 
-      - name: Initialize Capacitor
+      - name: Initialize Capacitor (skip if config exists)
         working-directory: frontend
-        run: npx cap init --web-dir dist --app-id com.ckq.mobile --app-name "计算机知识查询" --npm-client pnpm
+        run: |
+          if [ ! -f capacitor.config.ts ]; then
+            npx cap init --web-dir dist --app-id com.ckq.mobile --app-name "计算机知识查询" --npm-client pnpm
+          else
+            echo "capacitor.config.ts exists, skipping init"
+          fi
 
-      - name: Add Android platform
+      - name: Add Android platform (skip if exists)
         working-directory: frontend
-        run: npx cap add android
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "android platform exists, skipping add"
+          fi
 
       - name: Sync web build to Android
         working-directory: frontend
         run: npx cap sync
 
-      - name: Build Release APK
+      - name: Build APK (debug)
         working-directory: frontend
-        run: npx cap build android --release
+        run: npx cap build android
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ckq-pwa-release-apk
-          path: frontend/android/app/build/outputs/apk/release/app-release.apk
+          path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
