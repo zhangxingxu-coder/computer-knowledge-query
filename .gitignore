@@ -1,0 +1,27 @@
+# 构建产物
+**/build/
+**/.gradle/
+**/target/
+**/dist/
+**/node_modules/
+**/.android-build/
+**/.build-tools/
+**/.hvigor/
+**/oh_modules/
+
+# CodeArts 工具链（本机特有，非源代码）
+.clt/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 环境
+.env
+local.properties
+
+# 临时文件
+*.tmp
+.apk-output/
+apk-output/

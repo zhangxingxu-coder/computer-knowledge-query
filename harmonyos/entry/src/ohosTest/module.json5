@@ -1,0 +1,6 @@
+{
+  "pages": "$profile:main_pages",
+  "permissions": [
+    "ohos.permission.INTERNET"
+  ]
+}

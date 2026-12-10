@@ -1,0 +1,5 @@
+# Obfuscation rules for CKQ Mobile HarmonyOS
+-keep-names
+  .*EntryAbility
+  .*MainPage
+  .*HomePage

@@ -1,0 +1,27 @@
+# =============================================================
+# Elasticsearch 8 集群配置片段 (elasticsearch.yml)
+# 三节点集群：es01, es02, es03
+# 主分片 5 + 副本 1；refresh_interval 调优平衡写入与检索延迟
+# 开发环境可将 discovery.type 设为 single-node 并注释集群发现配置
+# JVM 堆内存通过 jvm.options 或容器环境变量 ES_JAVA_OPTS 设置
+# =============================================================
+cluster.name: ckq-es-cluster
+node.name: ${ES_NODE_NAME:es01}
+cluster.initial_master_nodes: es01,es02,es03
+discovery.seed_hosts: es01,es02,es03
+
+network.host: 0.0.0.0
+http.port: 9200
+transport.port: 9300
+
+# 安全：启用 xpack.security（生产环境必须配置 ES 用户认证凭据，
+# 并在后端 EsConfig 中通过 elasticsearch.username/password 提供认证信息）
+xpack.security.enabled: true
+xpack.security.transport.enabled: true
+
+# 索引刷新间隔调优（NFR-01 平衡写入与检索延迟）
+index.refresh_interval: 30s
+
+# 持久化
+path.data: /usr/share/elasticsearch/data
+path.logs: /usr/share/elasticsearch/logs

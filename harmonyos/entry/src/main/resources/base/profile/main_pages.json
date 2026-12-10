@@ -1,0 +1,24 @@
+{
+  "src": [
+    "pages/MainPage",
+    "pages/HomePage",
+    "pages/DomainListPage",
+    "pages/DomainTreePage",
+    "pages/KnowledgePointDetailPage",
+    "pages/MajorListPage",
+    "pages/CourseListPage",
+    "pages/CourseChapterPage",
+    "pages/CourseSearchPage",
+    "pages/BookListPage",
+    "pages/BookDetailPage",
+    "pages/BookReaderPage",
+    "pages/SearchResultPage",
+    "pages/AdvancedSearchPage",
+    "pages/LoginPage",
+    "pages/ContentAdminPage",
+    "pages/KnowledgePointEditPage",
+    "pages/BookEditPage",
+    "pages/AuditLogPage",
+    "pages/UserManagerPage"
+  ]
+}

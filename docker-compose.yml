@@ -1,0 +1,136 @@
+# =============================================================
+# 计算机知识查询软件 — Docker Compose 编排
+# 基础设施（PostgreSQL 16 + Redis 7 + Elasticsearch 8）
+# + 后端（Spring Boot 3）+ 前端（React/Vite）+ Nginx 反向代理
+#
+# 快速启动：
+#   docker compose up -d --build
+#   浏览器访问 https://localhost
+#
+# 停止并清理：
+#   docker compose down -v
+#
+# 环境变量（可选，均有默认值）：
+#   REDIS_PASSWORD   Redis 密码（默认 ckq_redis_pass）
+#   JWT_SECRET       JWT 签名密钥（默认开发密钥）
+# =============================================================
+
+services:
+  # ============================================================
+  # 基础设施
+  # ============================================================
+
+  pg-prod:
+    image: postgres:16
+    container_name: ckq-pg
+    environment:
+      POSTGRES_USER: ckq_app
+      POSTGRES_PASSWORD: ckq_app_pass
+      POSTGRES_DB: ckq
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ckq_app -d ckq"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis-prod:
+    image: redis:7
+    container_name: ckq-redis
+    command: >
+      redis-server
+      /usr/local/etc/redis/redis.conf
+      --requirepass ${REDIS_PASSWORD:-ckq_redis_pass}
+    volumes:
+      - ./infra/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-ckq_redis_pass} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  es01:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: ckq-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      - cluster.name=ckq-es-cluster
+      - node.name=es01
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+
+  # ============================================================
+  # 应用服务
+  # ============================================================
+
+  ckq-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ckq-api
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_PASSWORD: ckq_app_pass
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-ckq_redis_pass}
+      JWT_SECRET: ${JWT_SECRET:-ckq-jwt-secret-key-2026-0123456789-abcdefghijklmnopqrstuvwxyz}
+    depends_on:
+      pg-prod:
+        condition: service_healthy
+      redis-prod:
+        condition: service_healthy
+      es01:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ckq-frontend
+    command: ["pnpm", "build"]
+    volumes:
+      - frontend_dist:/app/dist
+    restart: "no"
+
+  nginx:
+    image: nginx:1.25
+    container_name: ckq-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./tls:/etc/nginx/tls:ro
+      - frontend_dist:/usr/share/nginx/html:ro
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      - ckq-api
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  redis_data:
+  es_data:
+  frontend_dist:

@@ -1,0 +1,184 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "计算机知识查询软件鸿蒙端原生应用"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "计算机知识查询软件"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "计算机知识查询"
+    },
+    {
+      "name": "reason_internet",
+      "value": "用于访问后端知识查询API接口"
+    },
+    {
+      "name": "reason_network",
+      "value": "用于检测网络连接状态以支持离线缓存"
+    },
+    {
+      "name": "reason_biometric",
+      "value": "用于指纹或面容识别快速登录"
+    },
+    {
+      "name": "reason_microphone",
+      "value": "用于语音输入搜索关键词"
+    },
+    {
+      "name": "reason_image",
+      "value": "用于从相册选择图片上传至知识点正文"
+    },
+    {
+      "name": "reason_camera",
+      "value": "用于拍照上传图片至知识点正文"
+    },
+    {
+      "name": "reason_push",
+      "value": "用于接收内容更新通知"
+    },
+    {
+      "name": "app_name",
+      "value": "计算机知识查询"
+    },
+    {
+      "name": "tab_home",
+      "value": "首页"
+    },
+    {
+      "name": "tab_domain",
+      "value": "领域"
+    },
+    {
+      "name": "tab_course",
+      "value": "课程"
+    },
+    {
+      "name": "tab_book",
+      "value": "著作"
+    },
+    {
+      "name": "tab_search",
+      "value": "搜索"
+    },
+    {
+      "name": "tab_me",
+      "value": "我的"
+    },
+    {
+      "name": "title_domain_list",
+      "value": "领域知识"
+    },
+    {
+      "name": "title_course_list",
+      "value": "课程浏览"
+    },
+    {
+      "name": "title_book_list",
+      "value": "著作阅读"
+    },
+    {
+      "name": "title_search",
+      "value": "全文检索"
+    },
+    {
+      "name": "title_login",
+      "value": "登录"
+    },
+    {
+      "name": "title_content_admin",
+      "value": "内容管理"
+    },
+    {
+      "name": "title_user_manager",
+      "value": "用户管理"
+    },
+    {
+      "name": "title_audit_log",
+      "value": "审计日志"
+    },
+    {
+      "name": "action_refresh",
+      "value": "下拉刷新"
+    },
+    {
+      "name": "action_search",
+      "value": "搜索"
+    },
+    {
+      "name": "action_login",
+      "value": "登录"
+    },
+    {
+      "name": "action_logout",
+      "value": "退出登录"
+    },
+    {
+      "name": "action_back",
+      "value": "返回"
+    },
+    {
+      "name": "action_save",
+      "value": "保存"
+    },
+    {
+      "name": "action_edit",
+      "value": "编辑"
+    },
+    {
+      "name": "action_delete",
+      "value": "删除"
+    },
+    {
+      "name": "action_clear",
+      "value": "清空"
+    },
+    {
+      "name": "action_confirm",
+      "value": "确定"
+    },
+    {
+      "name": "action_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "placeholder_keyword",
+      "value": "请输入搜索关键词"
+    },
+    {
+      "name": "empty_no_data",
+      "value": "暂无数据"
+    },
+    {
+      "name": "empty_no_search_result",
+      "value": "未找到相关内容"
+    },
+    {
+      "name": "network_error",
+      "value": "网络连接失败，请检查网络"
+    },
+    {
+      "name": "loading",
+      "value": "加载中..."
+    },
+    {
+      "name": "login_locked",
+      "value": "账号已锁定，请15分钟后重试"
+    },
+    {
+      "name": "login_error",
+      "value": "账号或密码错误"
+    },
+    {
+      "name": "no_permission",
+      "value": "无权限访问"
+    },
+    {
+      "name": "please_login",
+      "value": "请先登录"
+    }
+  ]
+}

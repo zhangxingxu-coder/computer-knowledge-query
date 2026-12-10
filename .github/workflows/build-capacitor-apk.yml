@@ -1,0 +1,76 @@
+# =============================================================
+# 计算机知识查询软件 — PWA + Capacitor APK 构建
+#
+# 推送到 main 分支时自动构建 Release APK
+# 产物：app-release.apk（安卓手机直接安装）
+#
+# 前置条件：
+#   1. 本机无 git，需在有 git 的机器上执行 push-to-github.sh 推送
+#   2. GITHUB_TOKEN 环境变量需 repo 权限
+# =============================================================
+
+name: Build PWA Capacitor APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK Platform 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install
+
+      - name: Build PWA (dist/)
+        working-directory: frontend
+        run: pnpm build
+
+      - name: Initialize Capacitor
+        working-directory: frontend
+        run: npx cap init --web-dir dist --app-id com.ckq.mobile --app-name "计算机知识查询" --npm-client pnpm
+
+      - name: Add Android platform
+        working-directory: frontend
+        run: npx cap add android
+
+      - name: Sync web build to Android
+        working-directory: frontend
+        run: npx cap sync
+
+      - name: Build Release APK
+        working-directory: frontend
+        run: npx cap build android --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ckq-pwa-release-apk
+          path: frontend/android/app/build/outputs/apk/release/app-release.apk

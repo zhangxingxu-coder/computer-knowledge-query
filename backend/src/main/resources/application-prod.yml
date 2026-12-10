@@ -1,0 +1,36 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    url: jdbc:postgresql://pg-prod:5432/ckq
+    username: ckq_app
+    password: "${DB_PASSWORD:ckq_app_pass}"
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  data:
+    redis:
+      host: redis-prod
+      port: 6379
+      password: "${REDIS_PASSWORD:}"
+elasticsearch:
+  uris: http://es01:9200
+  socket-timeout: 30000
+  connection-timeout: 3000
+jwt:
+  secret: ${JWT_SECRET:ckq-jwt-secret-key-2026-0123456789-abcdefghijklmnopqrstuvwxyz}
+  expiration-ms: 7200000
+ckq:
+  search:
+    cache-ttl-seconds: 300
+management:
+  endpoints:
+    web:
+      exposure:
+        health,info,metrics,prometheus
+logging:
+  level:
+    com.ckq: INFO

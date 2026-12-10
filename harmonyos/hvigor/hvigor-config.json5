@@ -1,0 +1,6 @@
+{
+  "modelVersion": "5.0.0",
+  "dependencies": {
+    "@ohos/hvigor-ohos-plugin": "file:/data/service/hnp/hmos-clt.org/hmos-clt_1.0.0/hvigor/hvigor-ohos-plugin"
+  }
+}

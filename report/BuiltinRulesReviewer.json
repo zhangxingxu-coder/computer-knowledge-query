@@ -1,0 +1,92 @@
+[
+  {
+    "severity": "High",
+    "ruleId": "G.RUL.01",
+    "ruleDescription": "API 调用一致性：HTTP 方法必须与后端 Controller @PatchMapping 一致，PATCH 请求须以真正的 PATCH 方法发送",
+    "file": "harmonyos/entry/src/main/ets/platform/HttpUtil.ets",
+    "line": 59,
+    "issueDetails": "鸿蒙端因 @ohos.net.http 的 RequestMethod 枚举不含 PATCH，采用 POST + X-HTTP-Method-Override 请求头模拟 PATCH（第60-69行）。但后端 Spring Boot 3 不支持 X-HTTP-Method-Override 头（已确认 backend/src 无任何 HiddenHttpMethodFilter/HttpMethodOverride/_method 配置），后端 ContentAdminController 与 UserManagerController 使用 @PatchMapping 注解。这导致 3 个 PATCH API 调用（API-22 知识点上下架、API-25 著作上下架、API-29 用户启用/禁用）会以 POST 方法发送到后端，后端 @PatchMapping 不匹配 POST 请求，返回 405 Method Not Allowed，内容管理上下架与用户管理启用/禁用功能完全不可用。安卓端使用 Retrofit 原生 @PATCH 注解可正常发送 PATCH，两端行为不一致。",
+    "fixSuggestion": "方案1（推荐）：确认 http.createHttp() 在目标 SDK(5.0.0/12) 是否支持直接传 method 字符串 'PATCH'（http.RequestMethod 虽无 PATCH 枚举，但部分版本支持字符串直传），若可行则去掉 X-HTTP-Method-Override workaround 直接传 PATCH。方案2：与后端协商新增支持 X-HTTP-Method-Override 的 Filter（违反 CO-M03 后端零改动约束，不推荐）。方案3：鸿蒙端 PATCH 接口改用 PUT 并在请求体携带方法标识（需后端配合，违反零改动）。鉴于后端零改动约束，建议优先验证方案1。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "High",
+    "ruleId": "G.RUL.02",
+    "ruleDescription": "业务约束实现：MFR-05.3 会话超时自动登出——网络层拦截 401 响应，清除本地 Token 与会话状态，跳转登录页",
+    "file": "android/app/src/main/java/com/ckq/mobile/ui/components/AuthInterceptor.kt",
+    "line": 12,
+    "issueDetails": "AuthInterceptor 类定义了 onUnauthorized() 方法用于 401 处理（MFR-05.3），但全代码库搜索确认该类从未被注入到 HttpUtil 或添加到 OkHttpClient 拦截器链。HttpUtil.buildOkHttpClient() 仅添加了 Token 注入拦截器和 RetryHandler，没有任何 401 响应拦截逻辑。因此安卓端 401 响应不会触发清除 Token 与跳转登录页，会话超时自动登出功能完全未实现。AuthInterceptor 是被 @Singleton 声明但从未被任何 @Inject 消费的孤立类。",
+    "fixSuggestion": "在 HttpUtil.buildOkHttpClient() 中添加一个 Response 拦截器（addInterceptor），检测 response.code == 401，调用 tokenManager.clearToken() 并通过回调/事件/LiveData 通知 ViewModel 跳转登录页；或将 AuthInterceptor 注入 HttpUtil 并在拦截器链中调用其 onUnauthorized()。确保 401 响应实际触发 MFR-05.3 流程。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "High",
+    "ruleId": "G.RUL.02",
+    "ruleDescription": "业务约束实现：MFR-05.3 会话超时自动登出——401 响应须清除本地 Token 并跳转登录页",
+    "file": "harmonyos/entry/src/main/ets/services/HttpClientService.ets",
+    "line": 83,
+    "issueDetails": "鸿蒙端 HttpClientService.parseResponse 在 401 时仅调用 TokenManager.clearSession() 清除 Token（第84-86行），但未触发跳转登录页。AuthViewModel.handle401() 方法存在但无任何调用方（已确认 pages 目录下无 401/handle401/onUnauthorized 引用）。HttpClientService 是静态类，不持有 AuthViewModel 引用，401 清除 Token 后 UI 层无感知，用户不会自动跳转登录页，MFR-05.3 的'跳转登录页'要求未满足。",
+    "fixSuggestion": "在 HttpClientService.parseResponse 401 分支中，除 TokenManager.clearSession() 外，通过事件总线/回调/RouterUtil 主动跳转登录页（RouterUtil.replace(RouteName.LOGIN)）；或引入全局会话状态监听机制，AuthViewModel 订阅 401 事件后执行 handle401 并触发路由跳转。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "Medium",
+    "ruleId": "G.RUL.03",
+    "ruleDescription": "代码规范/装饰器使用：design.md §4.1.1 约束 ArkUI 声明式组件使用 @ComponentV2 + @Local/@Param 装饰器",
+    "file": "harmonyos/entry/src/main/ets/pages/LoginPage.ets",
+    "line": 16,
+    "issueDetails": "design.md §4.1.1 明确约束'ArkUI 声明式组件，使用 @ComponentV2 + @Local/@Param 装饰器'。但全部 19 个 pages 文件（HomePage/LoginPage/DomainListPage/.../UserManagerPage）均使用旧的 @Component + @State（V1 装饰器），而 components 目录使用 @ComponentV2 + @Param + @Event（V2 装饰器）。装饰器体系不一致，违反设计约束。虽然 V1 页面可包含 V2 子组件（兼容性存在），但与 design.md 规定不符，且 @State 与 @Param 的响应式联动语义与 V2 体系不同，长期维护易出错。",
+    "fixSuggestion": "将全部 pages 文件从 @Entry @Component + @State 改为 @Entry @ComponentV2 + @Local，保持与 components 一致的 V2 装饰器体系，符合 design.md §4.1.1 约束。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "Medium",
+    "ruleId": "G.RUL.04",
+    "ruleDescription": "ArkTS 类型安全：禁止 any，泛型约束编译期类型检查，禁止无类型强制转换（design.md §7.4.2）",
+    "file": "harmonyos/entry/src/main/ets/services/HttpClientService.ets",
+    "line": 75,
+    "issueDetails": "parseResponse 在 2xx 响应体为空时执行 `return {} as T`，将空对象强制转换为目标泛型类型 T。若调用方期望特定字段（如 IdResponse.标识、SuccessResponse.success），会得到 undefined 值，编译期无法发现，运行时触发 undefined 访问错误。这违反 design.md §7.4.2 类型安全约束。虽然 29 个 API 均有响应体，但 204 No Content 等边缘场景会触发此路径。",
+    "fixSuggestion": "空响应体时应抛异常或返回 null 而非强制转换。可将返回类型改为 Promise<T | null>，空体返回 null；或抛出 AppError(ErrorType.UNKNOWN, '空响应体')。避免 {} as T 的无类型转换。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "Medium",
+    "ruleId": "G.RUL.05",
+    "ruleDescription": "Kotlin 类型安全：禁止 Any 类型使用（design.md §4.2.1/§7.4.2）",
+    "file": "android/app/src/main/java/com/ckq/mobile/utils/JsonParser.kt",
+    "line": 40,
+    "issueDetails": "JsonParser.toJson(obj: Any) 使用 Any 类型作为参数，违反 design.md §4.2.1'禁止 Any'与 §7.4.2'禁止无类型 Map/Any'约束。虽然这是 Gson toJson API 的必要签名（Gson 的 toJson 接受 Any），但代码注释自身也标注'禁止 Any'却仍使用，存在规则自相矛盾。",
+    "fixSuggestion": "使用泛型约束 fun <T> toJson(obj: T): String = gson.toJson(obj) 以类型参数替代 Any，既满足 Gson API 又符合类型安全约束；或加 @Suppress 注释说明这是 Gson API 必要签名。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "Low",
+    "ruleId": "G.RUL.06",
+    "ruleDescription": "代码规范：HTTP 请求体默认值规范，两端行为一致",
+    "file": "harmonyos/entry/src/main/ets/services/HttpClientService.ets",
+    "line": 26,
+    "issueDetails": "HttpClientService.post/put/patch 方法的 body 参数默认值为 `new Object()`，会序列化为 '{}' JSON 体。对于不需要请求体的请求（如 API-18 logout），会发送空对象 '{}' 而非空体。虽然后端可处理，但不规范，且与 Retrofit 安卓端（无 @Body 时不发送请求体）行为不一致。",
+    "fixSuggestion": "将默认值改为空字符串 ''，或在 body 为空时不发送请求体（extraData 不设置）。与安卓端行为保持一致。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "Low",
+    "ruleId": "G.RUL.07",
+    "ruleDescription": "业务约束实现：design.md §8.3 领域列表离线优先策略——先查缓存，缓存未命中请求网络",
+    "file": "harmonyos/entry/src/main/ets/repositories/DomainRepository.ets",
+    "line": 24,
+    "issueDetails": "DomainRepository.getDomains 中留有 `// TODO: 领域列表缓存（当前直接请求网络）`，未实现离线缓存。design.md §8.3 流程说明明确'领域列表：离线优先，先查缓存，缓存未命中请求 API-01'。当前 forceRefresh=false 时仍直接请求网络，未实现缓存读取逻辑，离线场景下领域列表无法展示。",
+    "fixSuggestion": "参照 getKnowledgePoint 的离线优先模式，实现领域列表缓存：先查 OfflineCacheRepository 或 preferences 缓存，缓存未命中再请求网络并写入缓存。或若本期范围不包含领域列表缓存，应移除 TODO 注释并在 design.md §6.5 明确说明。",
+    "reviewer": "BuiltinRulesReviewer"
+  },
+  {
+    "severity": "Low",
+    "ruleId": "G.RUL.08",
+    "ruleDescription": "Kotlin 类型安全：模型字段类型与后端 DTO 一致，禁止类型降级",
+    "file": "android/app/src/main/java/com/ckq/mobile/model/ErrorResponse.kt",
+    "line": 11,
+    "issueDetails": "后端 ErrorResponse.details 字段类型为 Object | null（common/ErrorResponse.java 第13行 `private Object details`），安卓端将其降级为 `details: String?`。若后端返回结构化 details（如字段校验错误的 Map 或 List），Gson 反序列化到 String? 会丢失信息或反序列化失败。注释虽说明'以 String? 类型安全表示'，但实际丢失了结构化信息，与鸿蒙端 `details: object | null`（ErrorResponse.ets 第9行）类型不一致。",
+    "fixSuggestion": "若后端 details 始终为字符串或 null，保持 String? 但加注释确认；若可能为结构化对象，应定义 Map<String, Any?> 或 JsonElement 类型与鸿蒙端 object 对齐，避免类型降级。至少确保两端类型一致。",
+    "reviewer": "BuiltinRulesReviewer"
+  }
+]

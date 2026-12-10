@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ckq
+    username: ckq_app
+    password: "ckq_app_pass"
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ""
+elasticsearch:
+  uris: http://localhost:9200
+jwt:
+  secret: ckq-jwt-secret-key-2026-0123456789-abcdefghijklmnopqrstuvwxyz
+logging:
+  level:
+    com.ckq: DEBUG

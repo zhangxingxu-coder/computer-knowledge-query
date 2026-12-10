@@ -1,0 +1,21 @@
+{
+  "settings": {
+    "number_of_shards": 5,
+    "number_of_replicas": 1,
+    "refresh_interval": "30s"
+  },
+  "mappings": {
+    "properties": {
+      "knowledge_point_id": { "type": "keyword" },
+      "title": { "type": "text", "analyzer": "ik_max_word" },
+      "content": { "type": "text", "analyzer": "ik_max_word" },
+      "domain_id": { "type": "keyword" },
+      "domain_name": { "type": "text", "analyzer": "ik_max_word" },
+      "course_id": { "type": "keyword" },
+      "course_name": { "type": "text", "analyzer": "ik_max_word" },
+      "type": { "type": "keyword" },
+      "status": { "type": "keyword" },
+      "updated_at": { "type": "date", "format": "yyyy-MM-dd HH:mm:ss||epoch_millis" }
+    }
+  }
+}

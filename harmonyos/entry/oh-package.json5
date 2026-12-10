@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "计算机知识查询软件鸿蒙端入口模块",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {}
+}

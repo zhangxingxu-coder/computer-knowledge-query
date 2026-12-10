@@ -1,0 +1,22 @@
+# =============================================================
+# 计算机知识查询软件 — 安卓 APK Docker 构建编排
+# 
+# 使用方式（在任意有 Docker 的机器上）：
+#   docker compose -f docker-compose.build.yml run --rm build
+# 
+# 输出 APK 到 ./apk-output/ 目录
+# =============================================================
+
+services:
+  build:
+    build:
+      context: .
+      dockerfile: android/Dockerfile
+    container_name: ckq-android-build
+    volumes:
+      - apk_output:/output
+    working_dir: /workspace
+
+volumes:
+  apk_output:
+    name: ckq_apk_output
