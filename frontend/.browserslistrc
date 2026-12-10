@@ -1,5 +1,0 @@
-{
-  "targets": ["Chrome >= 2 last 2 major versions", "Edge >= 2 last 2 major versions", "Firefox >= 2 last 2 major versions", "Safari >= 2 last 2 major versions", "iOS >= 15", "not dead"],
-  "corejs": 3,
-  "modules": "auto"
-}
