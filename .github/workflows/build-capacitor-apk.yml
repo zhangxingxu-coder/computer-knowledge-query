@@ -49,9 +49,9 @@ jobs:
         working-directory: frontend
         run: pnpm install
 
-      - name: Build PWA (dist/)
+      - name: Build PWA (dist/) — vite build only
         working-directory: frontend
-        run: pnpm build
+        run: npx vite build
 
       - name: Initialize Capacitor (skip if config exists)
         working-directory: frontend
