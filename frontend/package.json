@@ -6,7 +6,7 @@
   "description": "计算机知识查询软件前端 — React 18 + TypeScript 5 + Vite + Ant Design 5 + Zustand 4 + React Router 6 + Axios 1 + Quill 2 + PWA + Capacitor",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
