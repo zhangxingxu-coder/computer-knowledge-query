@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 // 严格遵循 design.md 第 2/8 章：React 18 + TypeScript 5 严格模式 + 响应式 + 兼容性
 // PWA 采用手动 manifest + sw.js（放 public/），不依赖 vite-plugin-pwa 插件
 export default defineConfig({
-  base: '/',
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {
