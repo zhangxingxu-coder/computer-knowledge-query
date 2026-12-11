@@ -1,4 +1,3 @@
-document.getElementById("root").innerHTML="JS_STARTED"
 
 import React from 'react'
 import ReactDOM from 'react-dom/client'
