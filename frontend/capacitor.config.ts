@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   bundledWebRuntime: false,
   npmClient: 'pnpm',
-  androidScheme: 'file',
+
   plugins: {
     SplashScreen: {
       launchShowDuration: 2000,

@@ -75,14 +75,19 @@ jobs:
         working-directory: frontend
         run: npx cap sync
 
-      - name: Move assets from public/ to root (fix Vite 5 publicDir nesting)
-        working-directory: frontend/android/app/src/main
+      - name: Move web assets to assets/public/ (match Capacitor DEFAULT_WEB_ASSET_DIR)
+        working-directory: frontend/android/app/src/main/assets
         run: |
-          if [ -d assets/public ]; then
-            cp -a assets/public/. assets/ && rm -rf assets/public
-            echo "Moved assets/public/* to assets/ root"
+          if [ ! -d public ]; then
+            mkdir -p public
+            for item in *; do
+              if [ "$item" != "public" ] && [ "$item" != "capacitor.config.json" ]; then
+                mv "$item" public/
+              fi
+            done
+            echo "Moved web assets to public/ (kept capacitor.config.json in root)"
           else
-            echo "No assets/public directory, skipping"
+            echo "public/ already exists, skipping"
           fi
 
       - name: Build APK (debug) — use gradle directly
