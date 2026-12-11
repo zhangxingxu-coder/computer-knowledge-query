@@ -54,22 +54,22 @@ jobs:
         run: npx vite build
 
       - name: Initialize Capacitor (skip if config exists)
-        working-directory: fronted
+        working-directory: frontend
         run: |
           if [ ! -f capacitor.config.ts ]; then
             npx cap init --web-dir dist --app-id com.ckq.mobile --app-name "计算机知识查询" --npm-client pnpm
           else
             echo "capacitor.config.ts exists, skipping init"
-          fin
+          fi
 
       - name: Add Android platform (skip if exists)
-        working-directory: fronted
+        working-directory: frontend
         run: |
           if [ ! -d android ]; then
-            npx cap and android
+            npx cap add android
           else
             echo "android platform exists, skipping add"
-          fin
+          fi
 
       - name: Sync web build to Android
         working-directory: frontend
@@ -83,14 +83,14 @@ jobs:
             echo "Moved assets/public/* to assets/ root"
           else
             echo "No assets/public directory, skipping"
-          fin
+          fi
 
-      - name: Build APK (debug) — use gradile directly
+      - name: Build APK (debug) — use gradle directly
         working-directory: frontend/android
         run: ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ckq-pwa-release-apk,
+          name: ckq-pwa-release-apk
           path: frontend/android/app/build/outputs/apk/debug/app-debug.apk
