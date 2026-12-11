@@ -11,7 +11,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
 const config: CapacitorConfig = {
   appId: 'com.ckq.mobile',
   appName: '计算机知识查询',
-  webDir: 'dist',
+  webDir: 'dist/public',
   bundledWebRuntime: false,
   npmClient: 'pnpm',
   plugins: {
