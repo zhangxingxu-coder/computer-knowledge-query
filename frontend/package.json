@@ -21,6 +21,7 @@
     "build:apk": "pnpm build && pnpm cap:sync && pnpm cap:build:android:release"
   },
   "dependencies": {
+    "@ant-design/cssinjs": "^1.18.5",
     "@ant-design/icons": "^5.3.7",
     "@capacitor/app": "^6.0.0",
     "@capacitor/core": "^6.0.0",
