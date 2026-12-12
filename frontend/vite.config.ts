@@ -7,6 +7,14 @@ function moveModuleScriptToBody(): Plugin {
     transformIndexHtml: {
       enforce: 'post',
       transform(html: string) {
+        const cssLinks = html.match(/<link\s+rel="stylesheet"[^>]*>/g) || []
+        cssLinks.forEach(link => {
+          html = html.replace(link, '')
+        })
+        if (cssLinks.length > 0) {
+          const cssBlock = cssLinks.join('\n    ')
+          html = html.replace('</body>', `    ${cssBlock}\n  </body>`)
+        }
         const match = html.match(/<script\s+type="module"[^>]*><\/script>/)
         if (match) {
           const scriptTag = match[0]
