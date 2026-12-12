@@ -7,7 +7,7 @@
  * - 13 个页面组件路由
  */
 
-import React, { lazy } from 'react'
+import React, { lazy, Suspense } from 'react'
 import type { RouteObject } from 'react-router-dom'
 import { useRoutes } from 'react-router-dom'
 import Layout from '@/components/Layout'
