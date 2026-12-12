@@ -10,8 +10,11 @@ function moveModuleScriptToBody(): Plugin {
         const match = html.match(/<script\s+type="module"[^>]*><\/script>/)
         if (match) {
           const scriptTag = match[0]
+          const srcMatch = scriptTag.match(/src="([^"]*)"/)
+          const src = srcMatch ? srcMatch[1] : ''
           html = html.replace(scriptTag, '')
-          html = html.replace('</body>', `    ${scriptTag}\n  </body>`)
+          const dynamicScript = `<script>var s=document.createElement('script');s.type='module';s.src='${src}';document.body.appendChild(s);</script>`
+          html = html.replace('</body>', `    ${dynamicScript}\n  </body>`)
         }
         return html
       },
