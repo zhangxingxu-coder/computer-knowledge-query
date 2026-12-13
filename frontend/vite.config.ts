@@ -62,13 +62,18 @@ function antdStyleExtractor(): Plugin {
           let css = ''
           try {
             const App = await import('./src/App')
+            const { MemoryRouter } = await import('react-router-dom')
             const appElement = React.createElement(
               StyleProvider,
               { cache },
               React.createElement(
                 ConfigProvider,
                 { locale: {} },
-                React.createElement(App.default)
+                React.createElement(
+                  MemoryRouter,
+                  null,
+                  React.createElement(App.default)
+                )
               )
             )
             renderToString(appElement)
