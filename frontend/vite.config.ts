@@ -64,7 +64,7 @@ function antdStyleExtractor(): Plugin {
             const App = await import('./src/App')
             const appElement = React.createElement(
               StyleProvider,
-              { cache, container: document.body },
+              { cache },
               React.createElement(
                 ConfigProvider,
                 { locale: {} },
