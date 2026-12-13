@@ -11,7 +11,13 @@ const cache = createCache()
 
 function StyleExtractor() {
   useLayoutEffect(() => {
+    const root = document.getElementById('root')
     const css = extractStyle(cache)
+    const marker = document.createElement('div')
+    marker.id = 'extract-marker'
+    marker.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:red;color:white;font-size:12px;padding:4px;'
+    marker.textContent = 'EXTRACT_RAN_LEN=' + css.length
+    document.body.appendChild(marker)
     if (css && typeof document !== 'undefined') {
       const style = document.createElement('style')
       style.setAttribute('data-antd-extract', 'true')
