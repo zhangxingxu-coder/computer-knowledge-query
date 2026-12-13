@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from 'react'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
 import { ConfigProvider } from 'antd'
@@ -10,33 +10,34 @@ import './styles/global.css'
 const cache = createCache()
 
 function StyleExtractor() {
-  useLayoutEffect(() => {
-    const root = document.getElementById('root')
-    const css = extractStyle(cache)
-    const marker = document.createElement('div')
-    marker.id = 'extract-marker'
-    marker.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:red;color:white;font-size:12px;padding:4px;'
-    marker.textContent = 'EXTRACT_RAN_LEN=' + css.length
-    document.body.appendChild(marker)
-    if (css && typeof document !== 'undefined') {
-      const style = document.createElement('style')
-      style.setAttribute('data-antd-extract', 'true')
-      style.innerHTML = css
-      document.body.appendChild(style)
-    }
-  }, [cache])
+  if (typeof document !== 'undefined' && !document.getElementById('extract-marker')) {
+    setTimeout(() => {
+      const css = extractStyle(cache)
+      if (css) {
+        const style = document.createElement('style')
+        style.setAttribute('data-antd-extract', 'true')
+        style.innerHTML = css
+        document.body.appendChild(style)
+      }
+      const marker = document.createElement('div')
+      marker.id = 'extract-marker'
+      marker.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:red;color:white;font-size:12px;padding:4px;'
+      marker.textContent = 'EXTRACT_RAN_LEN=' + (css ? css.length : 0)
+      document.body.appendChild(marker)
+    }, 0)
+  }
   return null
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <StyleProvider cache={cache} container={document.body}>
-      <StyleExtractor />
       <ConfigProvider locale={zhCN}>
         <HashRouter>
           <App />
         </HashRouter>
       </ConfigProvider>
+      <StyleExtractor />
     </StyleProvider>
   </React.StrictMode>,
 )
