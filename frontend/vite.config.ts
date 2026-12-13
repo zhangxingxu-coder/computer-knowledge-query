@@ -1,5 +1,6 @@
 import { defineConfig, Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import path from 'path'
 
 function moveModuleScriptToBody(): Plugin {
   return {
@@ -30,15 +31,74 @@ function moveModuleScriptToBody(): Plugin {
   }
 }
 
-// 计算机知识查询软件 — Vite 构建配置
-// 严格遵循 design.md 第 2/8 章：React 18 + TypeScript 5 严格模式 + 响应式 + 兼容性
-// PWA 采用手动 manifest + sw.js（放 public/），不依赖 vite-plugin-pwa 插件
+function antdStyleExtractor(): Plugin {
+  return {
+    name: 'antd-style-extractor',
+    transformIndexHtml: {
+      enforce: 'post',
+      async transform(html: string) {
+        try {
+          const { createCache, extractStyle, StyleProvider } = await import('@ant-design/cssinjs')
+          const React = await import('react')
+          const { renderToString } = await import('react-dom/server')
+          const { ConfigProvider } = await import('antd')
+
+          const cache = createCache()
+
+          const localStorageMock = {
+            getItem: () => null,
+            setItem: () => {},
+            removeItem: () => {},
+            clear: () => {},
+            key: () => null,
+            length: 0,
+          }
+          const origLocalStorage = globalThis.localStorage
+          Object.defineProperty(globalThis, 'localStorage', {
+            value: localStorageMock,
+            configurable: true,
+          })
+
+          let css = ''
+          try {
+            const App = await import('./src/App')
+            const appElement = React.createElement(
+              StyleProvider,
+              { cache, container: document.body },
+              React.createElement(
+                ConfigProvider,
+                { locale: {} },
+                React.createElement(App.default)
+              )
+            )
+            renderToString(appElement)
+            css = extractStyle(cache)
+          } finally {
+            Object.defineProperty(globalThis, 'localStorage', {
+              value: origLocalStorage,
+              configurable: true,
+            })
+          }
+
+          if (css) {
+            const styleTag = `<style data-antd-ssr="true">${css}</style>`
+            html = html.replace('</head>', `${styleTag}\n  </head>`)
+          }
+        } catch (e) {
+          console.error('[antd-style-extractor] failed:', e)
+        }
+        return html
+      },
+    },
+  }
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), moveModuleScriptToBody()],
+  plugins: [react(), moveModuleScriptToBody(), antdStyleExtractor()],
   resolve: {
     alias: {
-      '@': '/src',
+      '@': path.resolve(__dirname, './src'),
     },
   },
   server: {
