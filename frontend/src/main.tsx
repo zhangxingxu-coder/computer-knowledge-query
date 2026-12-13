@@ -10,25 +10,26 @@ import './styles/global.css'
 const cache = createCache()
 
 setTimeout(() => {
-  try {
-    const css = extractStyle(cache)
-    if (css && typeof document !== 'undefined') {
-      const style = document.createElement('style')
-      style.setAttribute('data-antd-extract', 'true')
-      style.innerHTML = css
-      document.body.appendChild(style)
-    }
-    const marker = document.createElement('div')
-    marker.id = 'extract-marker'
-    marker.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:red;color:white;font-size:12px;padding:4px;'
-    marker.textContent = 'EXTRACT_RAN_LEN=' + (css ? css.length : 0)
-    document.body.appendChild(marker)
-  } catch (e) {
-    const marker = document.createElement('div')
-    marker.id = 'extract-marker'
-    marker.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:red;color:white;font-size:12px;padding:4px;'
-    marker.textContent = 'EXTRACT_ERROR=' + (e && e.message ? e.message : String(e))
-    document.body.appendChild(marker)
+  const domStyles = document.querySelectorAll('style[data-css-hash]')
+  let domCss = ''
+  domStyles.forEach(s => { domCss += s.textContent || s.innerHTML })
+  const extracted = extractStyle(cache)
+  const marker = document.createElement('div')
+  marker.id = 'extract-marker'
+  marker.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:red;color:white;font-size:12px;padding:4px;'
+  marker.textContent = 'DOM_N=' + domStyles.length + ' DOM_LEN=' + domCss.length + ' EXT_LEN=' + extracted.length
+  document.body.appendChild(marker)
+  if (domCss) {
+    const style = document.createElement('style')
+    style.setAttribute('data-antd-dom', 'true')
+    style.innerHTML = domCss
+    document.body.appendChild(style)
+  }
+  if (extracted) {
+    const style = document.createElement('style')
+    style.setAttribute('data-antd-ext', 'true')
+    style.innerHTML = extracted
+    document.body.appendChild(style)
   }
 }, 0)
 
